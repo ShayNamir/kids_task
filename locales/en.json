@@ -1,0 +1,26 @@
+{
+  "demo": {
+    "title": "Demo screen",
+    "subtitle": "All base components in one place",
+    "kidMode": "Kid mode",
+    "parentMode": "Parent mode",
+    "language": "Language",
+    "switchToHebrew": "עברית",
+    "switchToEnglish": "English",
+    "triggerConfetti": "Confetti!",
+    "sampleTask": "Tidy the room",
+    "sampleTaskHint": "Put the toys in the box",
+    "progressLabel": "Today's progress",
+    "coinsLabel": "Stars",
+    "parentSectionTitle": "Parent panel",
+    "parentCardBody": "A calm overview of tasks and rewards",
+    "pinTitle": "Enter PIN",
+    "pinComplete": "PIN complete",
+    "doneButton": "I did it!",
+    "parentPrimary": "Save",
+    "parentSecondary": "Cancel"
+  },
+  "common": {
+    "loading": "Loading..."
+  }
+}
