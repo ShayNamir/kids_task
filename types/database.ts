@@ -326,6 +326,61 @@ export type Database = {
           },
         ];
       };
+      push_tokens: {
+        Row: {
+          id: string;
+          parent_id: string;
+          family_id: string;
+          token: string;
+          device_role: "parent" | "kid";
+          child_id: string | null;
+          platform: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          parent_id: string;
+          family_id: string;
+          token: string;
+          device_role: "parent" | "kid";
+          child_id?: string | null;
+          platform?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          parent_id?: string;
+          family_id?: string;
+          token?: string;
+          device_role?: "parent" | "kid";
+          child_id?: string | null;
+          platform?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "parents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "push_tokens_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "push_tokens_child_id_fkey";
+            columns: ["child_id"];
+            isOneToOne: false;
+            referencedRelation: "children";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -393,6 +448,32 @@ export type Database = {
       };
       daily_decay: {
         Args: Record<string, never>;
+        Returns: undefined;
+      };
+      register_push_token: {
+        Args: {
+          p_token: string;
+          p_device_role: string;
+          p_child_id?: string | null;
+          p_platform?: string | null;
+        };
+        Returns: string;
+      };
+      unregister_push_token: {
+        Args: {
+          p_token: string;
+        };
+        Returns: undefined;
+      };
+      dispatch_push_notification: {
+        Args: {
+          p_family_id: string;
+          p_device_role: string;
+          p_child_id: string | null;
+          p_title: string;
+          p_body: string;
+          p_data?: Record<string, unknown>;
+        };
         Returns: undefined;
       };
     };

@@ -2,6 +2,7 @@ export { ChildPicker } from './ChildPicker';
 export { DayOfWeekPicker } from './DayOfWeekPicker';
 export { FieldLabel } from './FieldLabel';
 export { IconPicker } from './IconPicker';
+export { LocalNotificationBanner } from './LocalNotificationBanner';
 export { ParentProgressBar } from './ParentProgressBar';
 export { ParentScreenHeader } from './ParentScreenHeader';
 export { PendingRequestsCard } from './PendingRequestsCard';

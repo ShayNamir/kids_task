@@ -218,13 +218,28 @@
     "editChildTitle": "Edit child",
     "childValidation": "Check name, age (4–12), and pet name",
     "settingsTitle": "Settings",
-    "settingsBody": "Language, PIN, and sign out",
+    "settingsBody": "Language, notifications, PIN, and sign out",
     "language": "Language",
     "changePin": "Change PIN",
     "pinEnterCurrent": "Enter your current PIN",
     "pinEnterNew": "Choose a new PIN",
     "pinConfirmNew": "Enter again to confirm",
     "pinChanged": "PIN updated successfully",
-    "logout": "Log out"
+    "logout": "Log out",
+    "notifications": "Notifications",
+    "notificationsBody": "Get notified when kids finish a task or ask for a reward",
+    "enableNotifications": "Enable notifications",
+    "notificationsEnabled": "Notifications on"
+  },
+  "notifications": {
+    "parentTaskDone": "{{childName}} finished: {{taskTitle}}",
+    "parentRewardAsk": "{{childName}} asked for: {{rewardTitle}}",
+    "kidApprovedTitle": "Well done!",
+    "kidApproved": "{{parent}} approved! +{{stars}} stars",
+    "kidRewardTitle": "Reward time!",
+    "kidRewardReady": "{{parent}} approved your reward: {{reward}}",
+    "parentFallback": "Parent",
+    "parentPendingTitle": "Pending request",
+    "parentRewardTitle": "Reward request"
   }
 }
