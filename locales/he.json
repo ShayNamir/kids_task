@@ -21,6 +21,84 @@
     "parentSecondary": "ביטול"
   },
   "common": {
-    "loading": "טוען..."
+    "loading": "טוען...",
+    "comingSoon": "בקרוב"
+  },
+  "auth": {
+    "loginTitle": "התחברות הורה",
+    "loginBody": "היכנסו עם האימייל והסיסמה של חשבון המשפחה",
+    "loginAction": "התחברות",
+    "loginFailed": "ההתחברות נכשלה. בדקו את הפרטים.",
+    "signUpFailed": "ההרשמה נכשלה. נסו שוב.",
+    "email": "אימייל",
+    "password": "סיסמה",
+    "displayName": "שם להצגה",
+    "familyName": "שם המשפחה",
+    "goToSignup": "אין חשבון? להתחיל הרשמה",
+    "googleStub": "המשך עם Google (בקרוב)",
+    "appleStub": "המשך עם Apple (בקרוב)"
+  },
+  "onboarding": {
+    "accountTitle": "חשבון הורה ו-PIN",
+    "accountBody": "יוצרים את חשבון המשפחה ומגדירים קוד PIN להורים",
+    "pinSetup": "קוד PIN להורים",
+    "pinCreate": "בחרו 4 ספרות",
+    "pinConfirm": "הקלידו שוב לאישור",
+    "pinMismatch": "הקודים לא תואמים. נסו שוב.",
+    "childTitle": "הוספת ילד",
+    "childBody": "שם פרטי, גיל ואווטאר בלבד — בלי מייל ובלי שם משפחה",
+    "childName": "שם הילד",
+    "childAge": "גיל",
+    "childAvatar": "אווטאר",
+    "petTitle": "בחרו חבר קטן",
+    "petBody": "הילד בוחר חיית מחמד ונותן לה שם",
+    "petName": "שם לחיה",
+    "tasksTitle": "3 משימות ראשונות",
+    "tasksBody": "בחרו בדיוק שלוש משימות להתחלה",
+    "next": "המשך",
+    "finish": "סיימנו!",
+    "finishFailed": "משהו השתבש בסיום ההרשמה"
+  },
+  "profile": {
+    "title": "מי משחק היום?",
+    "subtitle": "בחרו פרופיל ילד או היכנסו כאמא/אבא",
+    "age": "גיל {{age}}",
+    "parentEntry": "הורה"
+  },
+  "pin": {
+    "gateTitle": "שער הורים",
+    "gateBody": "הזינו את קוד ה-PIN בן 4 הספרות",
+    "incorrect": "קוד שגוי. נסו שוב."
+  },
+  "avatars": {
+    "fox": "שועל",
+    "bear": "דוב",
+    "owl": "ינשוף",
+    "panda": "פנדה",
+    "unicorn": "חד־קרן",
+    "robot": "רובוט"
+  },
+  "pets": {
+    "bunny": "ארנב",
+    "puppy": "גור",
+    "kitten": "חתלתול",
+    "dragon": "דרקון"
+  },
+  "categories": {
+    "morning": "בוקר",
+    "evening": "ערב",
+    "home": "בית",
+    "study": "לימודים"
+  },
+  "placeholders": {
+    "parentDashboard": "לוח הורה",
+    "parentSettings": "הגדרות",
+    "parentTasks": "משימות",
+    "parentNewTask": "משימה חדשה",
+    "parentRewards": "פרסים",
+    "parentChildren": "ילדים",
+    "kidHome": "בית הילד",
+    "kidTasks": "משימות היום",
+    "kidShop": "חנות פרסים"
   }
 }

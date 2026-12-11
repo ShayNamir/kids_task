@@ -21,6 +21,84 @@
     "parentSecondary": "Cancel"
   },
   "common": {
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "comingSoon": "Coming soon"
+  },
+  "auth": {
+    "loginTitle": "Parent sign in",
+    "loginBody": "Sign in with your family account email and password",
+    "loginAction": "Sign in",
+    "loginFailed": "Sign in failed. Check your details.",
+    "signUpFailed": "Sign up failed. Please try again.",
+    "email": "Email",
+    "password": "Password",
+    "displayName": "Display name",
+    "familyName": "Family name",
+    "goToSignup": "No account? Start signup",
+    "googleStub": "Continue with Google (coming soon)",
+    "appleStub": "Continue with Apple (coming soon)"
+  },
+  "onboarding": {
+    "accountTitle": "Parent account & PIN",
+    "accountBody": "Create the family account and set a parent PIN",
+    "pinSetup": "Parent PIN",
+    "pinCreate": "Choose 4 digits",
+    "pinConfirm": "Enter again to confirm",
+    "pinMismatch": "PINs do not match. Try again.",
+    "childTitle": "Add a child",
+    "childBody": "First name, age and avatar only — no email, no last name",
+    "childName": "Child's name",
+    "childAge": "Age",
+    "childAvatar": "Avatar",
+    "petTitle": "Pick a little friend",
+    "petBody": "The child chooses a pet and names it",
+    "petName": "Pet name",
+    "tasksTitle": "3 starter tasks",
+    "tasksBody": "Choose exactly three tasks to begin",
+    "next": "Continue",
+    "finish": "We're done!",
+    "finishFailed": "Something went wrong finishing signup"
+  },
+  "profile": {
+    "title": "Who's playing today?",
+    "subtitle": "Pick a child profile or enter as a parent",
+    "age": "Age {{age}}",
+    "parentEntry": "Parent"
+  },
+  "pin": {
+    "gateTitle": "Parent gate",
+    "gateBody": "Enter your 4-digit PIN",
+    "incorrect": "Incorrect PIN. Try again."
+  },
+  "avatars": {
+    "fox": "Fox",
+    "bear": "Bear",
+    "owl": "Owl",
+    "panda": "Panda",
+    "unicorn": "Unicorn",
+    "robot": "Robot"
+  },
+  "pets": {
+    "bunny": "Bunny",
+    "puppy": "Puppy",
+    "kitten": "Kitten",
+    "dragon": "Dragon"
+  },
+  "categories": {
+    "morning": "Morning",
+    "evening": "Evening",
+    "home": "Home",
+    "study": "Study"
+  },
+  "placeholders": {
+    "parentDashboard": "Parent dashboard",
+    "parentSettings": "Settings",
+    "parentTasks": "Tasks",
+    "parentNewTask": "New task",
+    "parentRewards": "Rewards",
+    "parentChildren": "Children",
+    "kidHome": "Kid home",
+    "kidTasks": "Today's tasks",
+    "kidShop": "Reward shop"
   }
 }

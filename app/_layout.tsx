@@ -6,6 +6,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import i18n, { initI18n } from '../i18n';
+import { useAuthStore } from '../stores/authStore';
 import { useAppFonts } from '../theme/fonts';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { kidTheme } from '../theme/tokens';
@@ -13,6 +14,7 @@ import { kidTheme } from '../theme/tokens';
 export default function RootLayout() {
   const fontsLoaded = useAppFonts();
   const [i18nReady, setI18nReady] = useState(false);
+  const hydrateAuth = useAuthStore((state) => state.hydrate);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,6 +27,13 @@ export default function RootLayout() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!i18nReady) {
+      return;
+    }
+    void hydrateAuth();
+  }, [i18nReady, hydrateAuth]);
 
   if (!fontsLoaded || !i18nReady) {
     return (
