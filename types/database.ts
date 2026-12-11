@@ -345,9 +345,9 @@ export type Database = {
       };
       create_child_with_pet: {
         Args: {
-          p_name: string;
-          p_age: number;
-          p_avatar: string;
+          name: string;
+          age: number;
+          avatar: string;
           pet_type: string;
           pet_name: string;
         };
@@ -379,8 +379,8 @@ export type Database = {
       };
       request_redemption: {
         Args: {
-          p_reward_id: string;
-          p_child_id: string;
+          reward_id: string;
+          child_id: string;
         };
         Returns: string;
       };
