@@ -100,5 +100,54 @@
     "kidHome": "בית הילד",
     "kidTasks": "משימות היום",
     "kidShop": "חנות פרסים"
+  },
+  "kid": {
+    "tabs": {
+      "home": "בית",
+      "tasks": "משימות",
+      "shop": "חנות"
+    },
+    "missingChild": "לא נמצא פרופיל ילד",
+    "home": {
+      "greeting": "היי {{name}}!",
+      "withPet": "עם {{pet}}",
+      "noPet": "החבר הקטן בדרך",
+      "happiness": "שמחה",
+      "hunger": "שובע",
+      "tasksWaiting": "{{count}} משימות מחכות",
+      "crown": "כתר של אלופים!"
+    },
+    "mood": {
+      "thrilled": "החבר מאושר לגמרי!",
+      "happy": "החבר שמח ומוכן לשחק",
+      "okay": "החבר בסדר, בוא נעשה משימה",
+      "sleepy": "החבר קצת עייף, משימה תעיר אותו",
+      "sleeping": "החבר ישן עכשיו… נחזור אחרי משימה"
+    },
+    "tasks": {
+      "title": "משימות היום",
+      "counter": "{{done}} מתוך {{total}}",
+      "stars": "+{{count}} כוכבים",
+      "waitingApproval": "מחכים לאישור",
+      "approved": "אושר!",
+      "iDidIt": "עשיתי!"
+    },
+    "shop": {
+      "title": "חנות פרסים",
+      "goal": "המטרה שלי",
+      "needMore": "עוד {{count}} כוכבים",
+      "ready": "אפשר לבקש!",
+      "ask": "לבקש פרס",
+      "requested": "ביקשנו מההורים!",
+      "requestFailed": "לא הצלחנו לבקש עכשיו",
+      "waitingParent": "ממתינים להורים"
+    },
+    "celebrate": {
+      "allDone": "סיימתם את כל המשימות!",
+      "allDoneBody": "החבר רוקד ושמח. כל הכבוד!",
+      "levelUp": "עלייה בשלב!",
+      "levelUpBody": "החבר גדל והתחזק. איזה יופי!",
+      "tapContinue": "המשך"
+    }
   }
 }
