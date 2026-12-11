@@ -52,6 +52,8 @@ describe('mock backend chore / reward flows', () => {
         stage: 1,
         happiness: 95,
         hunger: 98,
+        activeDays: 0,
+        lastActive: null,
       },
     });
 
@@ -65,11 +67,70 @@ describe('mock backend chore / reward flows', () => {
     const children = await mockBackend.getChildren();
     const child = children.find((row) => row.id === childId);
     expect(child?.coins).toBe(assignment!.coins);
+    // SQL approve_completion: +15 happiness / +20 hunger, capped at 100
     expect(child?.pet?.happiness).toBe(100);
     expect(child?.pet?.hunger).toBe(100);
+    expect(child?.pet?.activeDays).toBe(1);
+    expect(child?.pet?.lastActive).toBe(new Date().toISOString().slice(0, 10));
+    expect(child?.pet?.stage).toBe(1);
 
     requests = await mockBackend.listPendingRequests();
     expect(requests.some((row) => row.id === completionId)).toBe(false);
+  });
+
+  it('approveCompletion advances activeDays once per day and stages up at 7/14', async () => {
+    const { childId } = await onboardFamily();
+    const tasks = await mockBackend.listTasks();
+    const assignment = tasks.find((task) => task.childId === childId)!;
+
+    for (const item of await mockBackend.listPendingRequests()) {
+      if (item.kind === 'completion') {
+        await mockBackend.returnCompletion(item.id);
+      }
+    }
+
+    await mockBackend.updateChild(childId, {
+      pet: {
+        id: 'pet_stage',
+        childId,
+        type: 'dragon',
+        name: 'Draco',
+        stage: 1,
+        happiness: 50,
+        hunger: 50,
+        activeDays: 6,
+        lastActive: '2026-12-01',
+      },
+    });
+
+    const first = await mockBackend.requestCompletion(assignment.assignmentId);
+    await mockBackend.approveCompletion(first);
+    let pet = (await mockBackend.getChildren()).find((row) => row.id === childId)?.pet;
+    expect(pet?.activeDays).toBe(7);
+    expect(pet?.stage).toBe(2);
+    expect(pet?.happiness).toBe(65);
+    expect(pet?.hunger).toBe(70);
+
+    // Same calendar day: activeDays must not double-count.
+    const second = await mockBackend.requestCompletion(assignment.assignmentId);
+    await mockBackend.approveCompletion(second);
+    pet = (await mockBackend.getChildren()).find((row) => row.id === childId)?.pet;
+    expect(pet?.activeDays).toBe(7);
+    expect(pet?.stage).toBe(2);
+
+    await mockBackend.updateChild(childId, {
+      pet: {
+        ...pet!,
+        activeDays: 13,
+        lastActive: '2026-12-01',
+        stage: 2,
+      },
+    });
+    const third = await mockBackend.requestCompletion(assignment.assignmentId);
+    await mockBackend.approveCompletion(third);
+    pet = (await mockBackend.getChildren()).find((row) => row.id === childId)?.pet;
+    expect(pet?.activeDays).toBe(14);
+    expect(pet?.stage).toBe(3);
   });
 
   it('return flow leaves coins and pet stats unchanged', async () => {
@@ -84,6 +145,8 @@ describe('mock backend chore / reward flows', () => {
         stage: 1,
         happiness: 70,
         hunger: 60,
+        activeDays: 3,
+        lastActive: '2026-12-01',
       },
     });
 

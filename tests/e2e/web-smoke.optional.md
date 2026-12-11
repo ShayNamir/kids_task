@@ -1,9 +1,14 @@
-# Optional Playwright web smoke
+# Playwright web smoke
 
-Not wired into `npm run test:all` yet. To add later:
+Runnable after a web export:
 
-1. `npx expo export --platform web`
-2. Serve `dist/` statically
-3. Assert `document.documentElement.dir === 'rtl'` for he and `'ltr'` for en
+```bash
+npm run export:web
+npm run test:web-smoke
+```
 
-Requires Playwright + a short static server; deferred so the core Jest/SQL suite stays dependency-light.
+Checks `document.documentElement.dir` / `lang` for:
+- Hebrew (`kids-task.language=he`) → `dir=rtl`
+- English (`kids-task.language=en`) → `dir=ltr`
+
+Requires Chromium via Playwright (`npx playwright install chromium` once per machine).
