@@ -1,314 +1,180 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import {
-  DevSettings,
-  I18nManager,
-  Platform,
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Redirect, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle, Confetti as ConfettiIcon, House } from 'phosphor-react-native';
-import * as Updates from 'expo-updates';
+import { LockKey, UserCircle } from 'phosphor-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  CoinBadge,
-  Confetti,
-  KidButton,
-  KidCard,
-  ParentButton,
-  ParentCard,
-  PinPad,
-  ProgressBar,
-} from '../components/ui';
-import { changeAppLanguage, type AppLanguage } from '../i18n';
-import { useTheme, type ThemeMode } from '../theme/ThemeProvider';
-import { kidTheme, parentTheme } from '../theme/tokens';
+import { CoinBadge } from '../components/ui';
+import { useAuthStore } from '../stores/authStore';
+import { useChildrenStore } from '../stores/childrenStore';
+import { useFamilyStore } from '../stores/familyStore';
+import { kidTheme } from '../theme/tokens';
 
-async function reloadForRtl() {
-  if (Platform.OS === 'web' && typeof globalThis.location !== 'undefined') {
-    globalThis.location.reload();
-    return;
-  }
-  if (__DEV__ && typeof DevSettings.reload === 'function') {
-    DevSettings.reload();
-    return;
-  }
-  try {
-    await Updates.reloadAsync();
-  } catch {
-    // Native reload unavailable in this runtime.
-  }
-}
+export default function ProfileSelectScreen() {
+  const { t } = useTranslation();
+  const user = useAuthStore((state) => state.user);
+  const booting = useAuthStore((state) => state.booting);
+  const lockParent = useAuthStore((state) => state.lockParent);
+  const parent = useFamilyStore((state) => state.parent);
+  const refreshFamily = useFamilyStore((state) => state.refresh);
+  const children = useChildrenStore((state) => state.children);
+  const refreshChildren = useChildrenStore((state) => state.refresh);
+  const setActiveChild = useChildrenStore((state) => state.setActiveChild);
+  const familyLoading = useFamilyStore((state) => state.loading);
+  const childrenLoading = useChildrenStore((state) => state.loading);
+  const loading = familyLoading || childrenLoading;
 
-export default function DemoScreen() {
-  const { t, i18n } = useTranslation();
-  const { mode, setMode } = useTheme();
-  const [confettiActive, setConfettiActive] = useState(false);
-  const [pinMessage, setPinMessage] = useState('');
-  const language = (i18n.language.startsWith('he') ? 'he' : 'en') as AppLanguage;
-  const isKid = mode === 'kid';
-
-  async function onLanguageChange(next: AppLanguage) {
-    if (next === language) {
+  useEffect(() => {
+    if (!user) {
       return;
     }
-    const needsReload = I18nManager.isRTL !== (next === 'he');
-    await changeAppLanguage(next);
-    if (needsReload) {
-      await reloadForRtl();
-    }
+    void Promise.all([refreshFamily(), refreshChildren()]);
+  }, [user, refreshFamily, refreshChildren]);
+
+  if (booting || (user && loading && !parent)) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={kidTheme.colors.primary} size="large" />
+      </View>
+    );
   }
 
-  function onModeChange(next: ThemeMode) {
-    setMode(next);
-    setPinMessage('');
+  if (!user) {
+    return <Redirect href="/login" />;
   }
 
-  function triggerConfetti() {
-    setConfettiActive(false);
-    requestAnimationFrame(() => setConfettiActive(true));
-    setTimeout(() => setConfettiActive(false), 1600);
+  if (!parent?.familyId || children.length === 0 || !parent.onboardingComplete) {
+    return <Redirect href="/onboarding/account" />;
   }
 
   return (
-    <SafeAreaView
-      style={[
-        styles.safe,
-        {
-          backgroundColor: isKid
-            ? kidTheme.colors.background
-            : parentTheme.colors.background,
-        },
-      ]}
-    >
-      <Confetti active={confettiActive} />
+    <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text
-          style={[
-            styles.title,
-            {
-              color: isKid ? kidTheme.colors.text : parentTheme.colors.text,
-              fontFamily: isKid ? kidTheme.fonts.title : parentTheme.fonts.title,
-              fontSize: isKid ? kidTheme.fontSizes.title : parentTheme.fontSizes.title,
-            },
-          ]}
-        >
-          {t('demo.title')}
-        </Text>
-        <Text
-          style={[
-            styles.subtitle,
-            {
-              color: isKid ? kidTheme.colors.textMuted : parentTheme.colors.textMuted,
-              fontFamily: isKid ? kidTheme.fonts.body : parentTheme.fonts.body,
-            },
-          ]}
-        >
-          {t('demo.subtitle')}
-        </Text>
+        <Text style={styles.title}>{t('profile.title')}</Text>
+        <Text style={styles.subtitle}>{t('profile.subtitle')}</Text>
 
-        <View style={styles.row}>
-          <ModeChip
-            label={t('demo.kidMode')}
-            active={isKid}
-            onPress={() => onModeChange('kid')}
-            activeColor={kidTheme.colors.primary}
-          />
-          <ModeChip
-            label={t('demo.parentMode')}
-            active={!isKid}
-            onPress={() => onModeChange('parent')}
-            activeColor={parentTheme.colors.primary}
-          />
-        </View>
-
-        <Text
-          style={[
-            styles.sectionLabel,
-            {
-              color: isKid ? kidTheme.colors.textMuted : parentTheme.colors.textMuted,
-              fontFamily: isKid ? kidTheme.fonts.body : parentTheme.fonts.body,
-            },
-          ]}
-        >
-          {t('demo.language')}
-        </Text>
-        <View style={styles.row}>
-          <ModeChip
-            label={t('demo.switchToHebrew')}
-            active={language === 'he'}
-            onPress={() => {
-              void onLanguageChange('he');
-            }}
-            activeColor={kidTheme.colors.success}
-          />
-          <ModeChip
-            label={t('demo.switchToEnglish')}
-            active={language === 'en'}
-            onPress={() => {
-              void onLanguageChange('en');
-            }}
-            activeColor={parentTheme.colors.primary}
-          />
-        </View>
-
-        {isKid ? (
-          <View style={styles.section}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.kidLabel}>{t('demo.coinsLabel')}</Text>
-              <CoinBadge value={12} />
-            </View>
-
-            <Text style={styles.kidLabel}>{t('demo.progressLabel')}</Text>
-            <ProgressBar progress={0.65} />
-
-            <KidCard
-              title={t('demo.sampleTask')}
-              subtitle={t('demo.sampleTaskHint')}
-              icon={House}
-              trailing={<CoinBadge value={3} />}
-            />
-
-            <KidButton
-              label={t('demo.doneButton')}
-              icon={CheckCircle}
-              variant="success"
-              onPress={triggerConfetti}
-            />
-
-            <KidButton
-              label={t('demo.triggerConfetti')}
-              icon={ConfettiIcon}
-              onPress={triggerConfetti}
-            />
-          </View>
-        ) : (
-          <View style={styles.section}>
-            <ParentCard
-              title={t('demo.parentSectionTitle')}
-              body={t('demo.parentCardBody')}
-            >
-              <View style={styles.parentActions}>
-                <ParentButton label={t('demo.parentPrimary')} onPress={() => undefined} />
-                <ParentButton
-                  label={t('demo.parentSecondary')}
-                  variant="secondary"
-                  onPress={() => undefined}
-                />
-              </View>
-            </ParentCard>
-
-            <Text style={styles.parentLabel}>{t('demo.pinTitle')}</Text>
-            <PinPad
-              onComplete={(pin) => {
-                setPinMessage(`${t('demo.pinComplete')}: ${pin}`);
+        <View style={styles.list}>
+          {children.map((child) => (
+            <Pressable
+              key={child.id}
+              accessibilityRole="button"
+              onPress={() => {
+                setActiveChild(child.id);
+                router.push(`/(kid)/${child.id}/home`);
               }}
-            />
-            {pinMessage ? <Text style={styles.parentLabel}>{pinMessage}</Text> : null}
+              style={styles.childCard}
+            >
+              <View style={styles.avatarBubble}>
+                <UserCircle size={40} color={kidTheme.colors.primary} weight="fill" />
+              </View>
+              <View style={styles.childText}>
+                <Text style={styles.childName}>{child.name}</Text>
+                <Text style={styles.childMeta}>
+                  {t('profile.age', { age: child.age })}
+                  {child.pet ? ` · ${child.pet.name}` : ''}
+                </Text>
+              </View>
+              <CoinBadge value={child.coins} />
+            </Pressable>
+          ))}
+        </View>
 
-            <ParentButton
-              label={t('demo.triggerConfetti')}
-              onPress={triggerConfetti}
-            />
-          </View>
-        )}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            lockParent();
+            router.push('/(parent)/pin');
+          }}
+          style={styles.parentButton}
+        >
+          <LockKey size={28} color={kidTheme.colors.primaryText} weight="bold" />
+          <Text style={styles.parentLabel}>{t('profile.parentEntry')}</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-type ModeChipProps = {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  activeColor: string;
-};
-
-function ModeChip({ label, active, onPress, activeColor }: ModeChipProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={[
-        styles.chip,
-        {
-          backgroundColor: active ? activeColor : '#FFFFFF',
-          borderColor: active ? activeColor : '#D3D1C7',
-        },
-      ]}
-    >
-      <Text style={[styles.chipLabel, { color: active ? '#FFFFFF' : '#2C2C2A' }]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  safe: {
+  safe: { flex: 1, backgroundColor: kidTheme.colors.background },
+  loading: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: kidTheme.colors.background,
   },
   content: {
-    padding: 24,
-    gap: 16,
+    padding: kidTheme.spacing.xl,
+    gap: kidTheme.spacing.lg,
     paddingBottom: 48,
   },
   title: {
+    fontFamily: kidTheme.fonts.title,
+    fontSize: kidTheme.fontSizes.title,
+    color: kidTheme.colors.text,
     textAlign: 'start',
   },
   subtitle: {
-    fontSize: 16,
-    textAlign: 'start',
-  },
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  section: {
-    gap: 16,
-    marginTop: 8,
-  },
-  sectionLabel: {
-    fontSize: 14,
-    textAlign: 'start',
-  },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  chipLabel: {
-    fontSize: 15,
-    fontFamily: parentTheme.fonts.body,
-  },
-  kidLabel: {
-    color: kidTheme.colors.text,
     fontFamily: kidTheme.fonts.body,
     fontSize: kidTheme.fontSizes.body,
+    color: kidTheme.colors.textMuted,
     textAlign: 'start',
+  },
+  list: { gap: kidTheme.spacing.md },
+  childCard: {
+    minHeight: 88,
+    borderRadius: kidTheme.radii.lg,
+    borderWidth: 2,
+    borderColor: kidTheme.colors.border,
+    backgroundColor: kidTheme.colors.surface,
+    padding: kidTheme.spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: kidTheme.spacing.md,
+  },
+  avatarBubble: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    backgroundColor: kidTheme.colors.successLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  childText: { flex: 1 },
+  childName: {
+    fontFamily: kidTheme.fonts.title,
+    fontSize: kidTheme.fontSizes.subtitle,
+    color: kidTheme.colors.text,
+    textAlign: 'start',
+  },
+  childMeta: {
+    marginTop: 4,
+    fontFamily: kidTheme.fonts.body,
+    fontSize: kidTheme.fontSizes.small,
+    color: kidTheme.colors.textMuted,
+    textAlign: 'start',
+  },
+  parentButton: {
+    minHeight: 64,
+    borderRadius: kidTheme.radii.lg,
+    backgroundColor: kidTheme.colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: kidTheme.spacing.sm,
+    paddingHorizontal: kidTheme.spacing.xl,
   },
   parentLabel: {
-    color: parentTheme.colors.text,
-    fontFamily: parentTheme.fonts.body,
-    fontSize: parentTheme.fontSizes.body,
-    textAlign: 'start',
-  },
-  parentActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 8,
+    color: kidTheme.colors.primaryText,
+    fontFamily: kidTheme.fonts.body,
+    fontSize: kidTheme.fontSizes.subtitle,
   },
 });
