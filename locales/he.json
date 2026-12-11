@@ -218,13 +218,28 @@
     "editChildTitle": "עריכת ילד",
     "childValidation": "בדקו שם, גיל (4–12) ושם לחיה",
     "settingsTitle": "הגדרות",
-    "settingsBody": "שפה, קוד PIN והתנתקות",
+    "settingsBody": "שפה, התראות, קוד PIN והתנתקות",
     "language": "שפה",
     "changePin": "החלפת קוד PIN",
     "pinEnterCurrent": "הזינו את הקוד הנוכחי",
     "pinEnterNew": "בחרו קוד PIN חדש",
     "pinConfirmNew": "הקלידו שוב לאישור",
     "pinChanged": "הקוד עודכן בהצלחה",
-    "logout": "התנתקות"
+    "logout": "התנתקות",
+    "notifications": "התראות",
+    "notificationsBody": "קבלו התראה כשהילדים מסיימים משימה או מבקשים פרס",
+    "enableNotifications": "הפעלת התראות",
+    "notificationsEnabled": "התראות פעילות"
+  },
+  "notifications": {
+    "parentTaskDone": "{{childName}} סיים/ה: {{taskTitle}}",
+    "parentRewardAsk": "{{childName}} מבקש/ת: {{rewardTitle}}",
+    "kidApprovedTitle": "כל הכבוד!",
+    "kidApproved": "{{parent}} אישר/ה! +{{stars}} כוכבים",
+    "kidRewardTitle": "יש פרס!",
+    "kidRewardReady": "{{parent}} אישר/ה את הפרס: {{reward}}",
+    "parentFallback": "ההורה",
+    "parentPendingTitle": "בקשה ממתינה",
+    "parentRewardTitle": "בקשת פרס"
   }
 }

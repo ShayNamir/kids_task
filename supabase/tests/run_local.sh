@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply migration against a throwaway local Postgres DB and run SQL tests.
+# Apply all migrations against a throwaway local Postgres DB and run SQL tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -21,13 +21,20 @@ PSQL=(sudo -u postgres psql -v ON_ERROR_STOP=1 -d "${DB_NAME}")
 echo "==> Auth stub"
 "${PSQL[@]}" -f "${ROOT}/supabase/tests/00_auth_stub.sql"
 
-echo "==> Migration"
-"${PSQL[@]}" -f "${ROOT}/supabase/migrations/20261211120000_kids_chores_schema.sql"
+echo "==> Migrations"
+mapfile -t MIGRATIONS < <(ls -1 "${ROOT}/supabase/migrations/"*.sql | sort)
+for migration in "${MIGRATIONS[@]}"; do
+  echo "    -> $(basename "${migration}")"
+  "${PSQL[@]}" -f "${migration}"
+done
 
 echo "==> Grant authenticated ability to be assumed"
 "${PSQL[@]}" -c "GRANT authenticated TO postgres;"
 
 echo "==> Schema tests"
 "${PSQL[@]}" -f "${ROOT}/supabase/tests/01_schema_tests.sql"
+
+echo "==> Stage 5 notifications / decay tests"
+"${PSQL[@]}" -f "${ROOT}/supabase/tests/02_stage5_notifications_decay.sql"
 
 echo "==> All local schema tests passed"

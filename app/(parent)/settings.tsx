@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FieldLabel, ParentScreenHeader, parentFormStyles } from '../../components/parent';
 import { ParentButton, PinPad } from '../../components/ui';
+import { useNotificationsRegistration } from '../../hooks/useNotificationsRegistration';
 import { changeAppLanguage, type AppLanguage } from '../../i18n';
 import { familyApi } from '../../lib/familyApi';
 import { parentApi } from '../../lib/parentApi';
@@ -53,6 +54,7 @@ export default function ParentSettingsScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const notifications = useNotificationsRegistration('parent');
 
   async function onLanguageChange(next: AppLanguage) {
     if (next === language) {
@@ -152,6 +154,29 @@ export default function ParentSettingsScreen() {
         </View>
 
         <View style={parentFormStyles.section}>
+          <FieldLabel label={t('parent.notifications')} />
+          <Text style={styles.hint}>
+            {notifications.permission === 'granted'
+              ? t('parent.notificationsEnabled')
+              : t('parent.notificationsBody')}
+          </Text>
+          <ParentButton
+            label={
+              notifications.busy
+                ? t('common.loading')
+                : notifications.permission === 'granted'
+                  ? t('parent.notificationsEnabled')
+                  : t('parent.enableNotifications')
+            }
+            variant="secondary"
+            disabled={notifications.busy || notifications.permission === 'granted'}
+            onPress={() => {
+              void notifications.enable();
+            }}
+          />
+        </View>
+
+        <View style={parentFormStyles.section}>
           <FieldLabel label={t('parent.changePin')} />
           {pinStep === 'idle' ? (
             <ParentButton
@@ -242,5 +267,12 @@ const styles = StyleSheet.create({
     fontSize: parentTheme.fontSizes.body,
     color: parentTheme.colors.text,
     textAlign: 'center',
+  },
+  hint: {
+    fontFamily: parentTheme.fonts.body,
+    fontSize: parentTheme.fontSizes.small,
+    color: parentTheme.colors.textMuted,
+    textAlign: 'start',
+    marginBottom: parentTheme.spacing.sm,
   },
 });

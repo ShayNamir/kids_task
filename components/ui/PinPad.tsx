@@ -1,10 +1,13 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { useMemo, useState } from 'react';
+import { I18nManager, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { Backspace } from 'phosphor-react-native';
 
 import { parentTheme } from '../../theme/tokens';
 
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back'] as const;
+const KEYS_LTR = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back'] as const;
+
+/** Row-reversed so a mirrored RTL flex row still paints 1–9 left-to-right. */
+const KEYS_RTL = ['3', '2', '1', '6', '5', '4', '9', '8', '7', 'back', '0', ''] as const;
 
 type PinPadProps = {
   onComplete: (pin: string) => void;
@@ -13,6 +16,10 @@ type PinPadProps = {
 
 export function PinPad({ onComplete, style }: PinPadProps) {
   const [digits, setDigits] = useState('');
+  const keys = useMemo(
+    () => (I18nManager.isRTL ? KEYS_RTL : KEYS_LTR),
+    [],
+  );
 
   function updateDigits(next: string) {
     setDigits(next);
@@ -22,7 +29,7 @@ export function PinPad({ onComplete, style }: PinPadProps) {
     }
   }
 
-  function handleKey(key: (typeof KEYS)[number]) {
+  function handleKey(key: (typeof KEYS_LTR)[number]) {
     if (key === '') {
       return;
     }
@@ -47,13 +54,13 @@ export function PinPad({ onComplete, style }: PinPadProps) {
         ))}
       </View>
       <View style={styles.grid}>
-        {KEYS.map((key, index) => {
+        {keys.map((key, index) => {
           if (key === '') {
             return <View key={`empty-${index}`} style={styles.key} />;
           }
           return (
             <Pressable
-              key={key}
+              key={`${key}-${index}`}
               accessibilityRole="button"
               onPress={() => handleKey(key)}
               style={({ pressed }) => [styles.key, pressed ? styles.keyPressed : null]}
