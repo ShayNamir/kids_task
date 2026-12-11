@@ -19,15 +19,20 @@ export function useKidData(childId: string) {
   const [celebration, setCelebration] = useState<'allDone' | 'levelUp' | null>(null);
   const [previousStage, setPreviousStage] = useState<number | null>(null);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (withSpinner = true) => {
     if (!childId) {
       return;
     }
-    setLoading(true);
+    if (withSpinner) {
+      setLoading(true);
+    }
     try {
+      const familyId =
+        family?.id ??
+        useChildrenStore.getState().children.find((item) => item.id === childId)?.familyId;
       const [nextTasks, nextRewards, nextRequested] = await Promise.all([
         kidApi.getTodayTasks(childId),
-        family ? kidApi.getRewards(family.id) : Promise.resolve([]),
+        familyId ? kidApi.getRewards(familyId) : Promise.resolve([]),
         kidApi.getRequestedRewardIds(childId),
       ]);
       setTasks(nextTasks);
@@ -35,13 +40,15 @@ export function useKidData(childId: string) {
       setRequestedRewardIds(nextRequested);
       await refreshChildren();
     } finally {
-      setLoading(false);
+      if (withSpinner) {
+        setLoading(false);
+      }
     }
-  }, [childId, family, refreshChildren]);
+  }, [childId, family?.id, refreshChildren]);
 
   useEffect(() => {
-    void reload();
-  }, [reload]);
+    void reload(true);
+  }, [childId]); // eslint-disable-line react-hooks/exhaustive-deps -- intentional mount/id reload
 
   useEffect(() => {
     if (!childId) {
@@ -49,7 +56,7 @@ export function useKidData(childId: string) {
     }
     return kidApi.subscribeRealtime(childId, {
       onCompletionChange: () => {
-        void reload();
+        void reload(false);
       },
       onChildCoins: (id, coins) => {
         patchChild(id, { coins });
@@ -59,10 +66,12 @@ export function useKidData(childId: string) {
         if (!current?.pet) {
           return;
         }
-        if (previousStage != null && pet.stage > previousStage) {
-          setCelebration('levelUp');
-        }
-        setPreviousStage(pet.stage);
+        setPreviousStage((prev) => {
+          if (prev != null && pet.stage > prev) {
+            setCelebration('levelUp');
+          }
+          return pet.stage;
+        });
         patchChild(id, {
           pet: {
             ...current.pet,
@@ -73,7 +82,7 @@ export function useKidData(childId: string) {
         });
       },
     });
-  }, [childId, patchChild, previousStage, reload]);
+  }, [childId, patchChild, reload]);
 
   useEffect(() => {
     if (child?.pet && previousStage == null) {

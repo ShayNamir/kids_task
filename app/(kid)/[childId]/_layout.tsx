@@ -1,70 +1,101 @@
-import { Tabs } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Slot, useLocalSearchParams, usePathname, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { House, ListChecks, Storefront } from 'phosphor-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { kidTheme } from '../../../theme/tokens';
 
+type TabKey = 'home' | 'tasks' | 'shop';
+
 export default function KidTabsLayout() {
   const { t } = useTranslation();
+  const { childId } = useLocalSearchParams<{ childId: string }>();
+  const id = typeof childId === 'string' ? childId : childId?.[0] ?? '';
+  const pathname = usePathname();
+
+  const active: TabKey = pathname.includes('/shop')
+    ? 'shop'
+    : pathname.includes('/tasks')
+      ? 'tasks'
+      : 'home';
+
+  function go(tab: TabKey) {
+    router.replace(`/(kid)/${id}/${tab}`);
+  }
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: kidTheme.colors.primary,
-        tabBarInactiveTintColor: kidTheme.colors.textMuted,
-        tabBarStyle: {
-          height: 72,
-          paddingBottom: 10,
-          paddingTop: 8,
-          backgroundColor: kidTheme.colors.surface,
-          borderTopColor: kidTheme.colors.border,
-        },
-        tabBarLabelStyle: {
-          fontFamily: kidTheme.fonts.body,
-          fontSize: 12,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: t('kid.tabs.home'),
-          tabBarIcon: ({ color }) => (
-            <House
-              size={28}
-              color={typeof color === 'string' ? color : kidTheme.colors.textMuted}
-              weight="fill"
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: t('kid.tabs.tasks'),
-          tabBarIcon: ({ color }) => (
-            <ListChecks
-              size={28}
-              color={typeof color === 'string' ? color : kidTheme.colors.textMuted}
-              weight="bold"
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="shop"
-        options={{
-          title: t('kid.tabs.shop'),
-          tabBarIcon: ({ color }) => (
-            <Storefront
-              size={28}
-              color={typeof color === 'string' ? color : kidTheme.colors.textMuted}
-              weight="fill"
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
+      <View style={styles.body}>
+        <Slot />
+      </View>
+      <View style={styles.bar}>
+        <TabButton
+          label={t('kid.tabs.home')}
+          active={active === 'home'}
+          onPress={() => go('home')}
+          icon={House}
+        />
+        <TabButton
+          label={t('kid.tabs.tasks')}
+          active={active === 'tasks'}
+          onPress={() => go('tasks')}
+          icon={ListChecks}
+        />
+        <TabButton
+          label={t('kid.tabs.shop')}
+          active={active === 'shop'}
+          onPress={() => go('shop')}
+          icon={Storefront}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
+
+type TabButtonProps = {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  icon: typeof House;
+};
+
+function TabButton({ label, active, onPress, icon: Icon }: TabButtonProps) {
+  const color = active ? kidTheme.colors.primary : kidTheme.colors.textMuted;
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.tab}>
+      <Icon size={28} color={color} weight={active ? 'fill' : 'bold'} />
+      <Text style={[styles.tabLabel, { color }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: kidTheme.colors.background,
+  },
+  body: { flex: 1 },
+  bar: {
+    minHeight: 72,
+    borderTopWidth: 1,
+    borderTopColor: kidTheme.colors.border,
+    backgroundColor: kidTheme.colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    paddingTop: 8,
+    paddingBottom: 8,
+  },
+  tab: {
+    minWidth: 64,
+    minHeight: 64,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  tabLabel: {
+    fontFamily: kidTheme.fonts.body,
+    fontSize: 12,
+  },
+});

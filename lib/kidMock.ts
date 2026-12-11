@@ -64,9 +64,11 @@ async function ensureLoaded(): Promise<void> {
   loaded = true;
 }
 
-async function persist(): Promise<void> {
+async function persist(notify = true): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
-  listeners.forEach((listener) => listener());
+  if (notify) {
+    listeners.forEach((listener) => listener());
+  }
 }
 
 export function subscribeKidMock(listener: Listener): () => void {
@@ -95,7 +97,7 @@ async function ensureAssignments(childId: string): Promise<void> {
       daysOfWeek: days,
     });
   }
-  await persist();
+  await persist(false);
 }
 
 async function ensureRewards(familyId: string): Promise<void> {
@@ -110,7 +112,7 @@ async function ensureRewards(familyId: string): Promise<void> {
       familyId,
     });
   }
-  await persist();
+  await persist(false);
 }
 
 export const kidMock = {
