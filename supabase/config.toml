@@ -1,0 +1,35 @@
+# Minimal Supabase CLI config for the kids-chores project.
+# Full local stack: `npx supabase start` (requires Docker).
+# Schema lives in migrations/; apply with `supabase db push` or the SQL test harness.
+
+project_id = "kids-chores"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[db.migrations]
+enabled = true
+
+[realtime]
+enabled = true
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
