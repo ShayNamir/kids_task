@@ -48,12 +48,20 @@ export function applyApprovalToPet(
   };
 }
 
+/** Single-stat daily decay: −5, never below 20. */
+export function applyDailyDecay(
+  value: number,
+  amount: number = PET_DECAY_STEP,
+): number {
+  return clampPetStat(value - amount, PET_DECAY_FLOOR);
+}
+
 /** daily_decay: -5 happiness/hunger, never below 20. */
 export function applyDailyDecayToPet(pet: PetStats): PetStats {
   return {
     ...pet,
-    happiness: clampPetStat(pet.happiness - PET_DECAY_STEP, PET_DECAY_FLOOR),
-    hunger: clampPetStat(pet.hunger - PET_DECAY_STEP, PET_DECAY_FLOOR),
+    happiness: applyDailyDecay(pet.happiness),
+    hunger: applyDailyDecay(pet.hunger),
   };
 }
 
