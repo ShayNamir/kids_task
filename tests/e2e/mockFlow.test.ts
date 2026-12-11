@@ -76,6 +76,8 @@ describe('mock-mode end-to-end flow', () => {
         stage: 1,
         happiness: 80,
         hunger: 80,
+        activeDays: 0,
+        lastActive: null,
       },
     });
 
@@ -83,8 +85,9 @@ describe('mock-mode end-to-end flow', () => {
     await useChildrenStore.getState().refresh();
     const afterApprove = useChildrenStore.getState().children[0];
     expect(afterApprove?.coins).toBe(first.coins);
-    expect(afterApprove?.pet?.happiness).toBe(90);
-    expect(afterApprove?.pet?.hunger).toBe(85);
+    // approve_completion: +15 happiness, +20 hunger (cap 100)
+    expect(afterApprove?.pet?.happiness).toBe(95);
+    expect(afterApprove?.pet?.hunger).toBe(100);
 
     const rewardId = await mockBackend.createReward({
       title: 'Ice cream',

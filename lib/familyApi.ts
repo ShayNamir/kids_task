@@ -197,7 +197,7 @@ export const familyApi = {
     for (const row of data) {
       const { data: pet } = await getSupabase()
         .from('pets')
-        .select('id, child_id, type, name, stage, happiness, hunger')
+        .select('id, child_id, type, name, stage, happiness, hunger, active_days, last_active')
         .eq('child_id', row.id)
         .maybeSingle();
 
@@ -217,6 +217,8 @@ export const familyApi = {
               stage: pet.stage,
               happiness: pet.happiness,
               hunger: pet.hunger,
+              activeDays: pet.active_days,
+              lastActive: pet.last_active,
             }
           : null,
       });

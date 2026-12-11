@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Slot, useLocalSearchParams, usePathname, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { House, ListChecks, Storefront } from 'phosphor-react-native';
@@ -62,9 +62,15 @@ type TabButtonProps = {
 
 function TabButton({ label, active, onPress, icon: Icon }: TabButtonProps) {
   const color = active ? kidTheme.colors.primary : kidTheme.colors.textMuted;
+  const mirror = Icon === ListChecks && I18nManager.isRTL;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.tab}>
-      <Icon size={28} color={color} weight={active ? 'fill' : 'bold'} />
+      <Icon
+        size={28}
+        color={color}
+        weight={active ? 'fill' : 'bold'}
+        style={mirror ? styles.mirrored : undefined}
+      />
       <Text style={[styles.tabLabel, { color }]}>{label}</Text>
     </Pressable>
   );
@@ -97,5 +103,8 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontFamily: kidTheme.fonts.body,
     fontSize: 12,
+  },
+  mirrored: {
+    transform: [{ scaleX: -1 }],
   },
 });

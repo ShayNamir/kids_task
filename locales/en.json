@@ -115,7 +115,8 @@
       "happiness": "Happiness",
       "hunger": "Fullness",
       "tasksWaiting": "{{count}} tasks waiting",
-      "crown": "Champion crown!"
+      "crown": "Champion crown!",
+      "stage": "Stage {{stage}}"
     },
     "mood": {
       "thrilled": "Your buddy is thrilled!",
@@ -139,7 +140,7 @@
       "ready": "Ready to ask!",
       "ask": "Ask for reward",
       "requested": "Asked your parents!",
-      "requestFailed": "Couldn't ask right now",
+      "requestFailed": "Let's try asking again in a moment",
       "waitingParent": "Waiting for parents"
     },
     "celebrate": {
@@ -148,6 +149,9 @@
       "levelUp": "Level up!",
       "levelUpBody": "Your buddy grew stronger. Woohoo!",
       "tapContinue": "Continue"
+    },
+    "toast": {
+      "approved": "{{parent}} approved! +{{count}} stars"
     }
   },
   "parent": {

@@ -26,6 +26,8 @@ export type PetProfile = {
   stage: number;
   happiness: number;
   hunger: number;
+  activeDays: number;
+  lastActive: string | null;
 };
 
 export type FamilyProfile = {

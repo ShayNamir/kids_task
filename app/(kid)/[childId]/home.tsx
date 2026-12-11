@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -11,9 +11,11 @@ import { useTranslation } from 'react-i18next';
 import { ListChecks } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApprovalToast } from '../../../components/kid/ApprovalToast';
 import { CelebrationOverlay } from '../../../components/kid/CelebrationOverlay';
 import { SmilingDragon } from '../../../components/pet/SmilingDragon';
 import { CoinBadge, KidButton, ProgressBar } from '../../../components/ui';
+import { useFeedback } from '../../../hooks/useFeedback';
 import { useKidData } from '../../../hooks/useKidData';
 import { kidTheme } from '../../../theme/tokens';
 
@@ -35,6 +37,7 @@ function moodKey(happiness: number, sleeping: boolean): string {
 
 export default function KidHomeScreen() {
   const { t } = useTranslation();
+  const { playFeedback } = useFeedback();
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const id = typeof childId === 'string' ? childId : childId?.[0] ?? '';
   const {
@@ -44,18 +47,37 @@ export default function KidHomeScreen() {
     celebration,
     setCelebration,
     allSubmitted,
+    sleeping,
+    petFed,
+    toast,
+    hideToast,
   } = useKidData(id);
-
-  const sleeping = useMemo(() => {
-    const happiness = child?.pet?.happiness ?? 0;
-    return happiness < 25;
-  }, [child?.pet?.happiness]);
+  const celebratedAllDone = useRef(false);
+  const lastPetFed = useRef(false);
 
   useEffect(() => {
-    if (allSubmitted) {
+    if (allSubmitted && !celebratedAllDone.current) {
+      celebratedAllDone.current = true;
       setCelebration('allDone');
+      void playFeedback({ haptic: 'light', sound: 'cheer' });
     }
-  }, [allSubmitted, setCelebration]);
+    if (!allSubmitted) {
+      celebratedAllDone.current = false;
+    }
+  }, [allSubmitted, playFeedback, setCelebration]);
+
+  useEffect(() => {
+    if (celebration === 'levelUp') {
+      void playFeedback({ haptic: 'medium', sound: 'cheer' });
+    }
+  }, [celebration, playFeedback]);
+
+  useEffect(() => {
+    if (petFed && !lastPetFed.current) {
+      void playFeedback({ haptic: 'light', sound: 'heart' });
+    }
+    lastPetFed.current = petFed;
+  }, [petFed, playFeedback]);
 
   if (loading && !child) {
     return (
@@ -76,12 +98,20 @@ export default function KidHomeScreen() {
   const pet = child.pet;
   const happiness = (pet?.happiness ?? 0) / 100;
   const hunger = (pet?.hunger ?? 0) / 100;
+  const stage = pet?.stage ?? 1;
 
   return (
     <SafeAreaView style={styles.safe}>
+      <ApprovalToast
+        visible={toast.visible}
+        parentName={toast.parentName}
+        stars={toast.stars}
+        onHide={hideToast}
+      />
       <CelebrationOverlay
         visible={celebration != null}
         kind={celebration}
+        stage={stage}
         onClose={() => setCelebration(null)}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -98,11 +128,15 @@ export default function KidHomeScreen() {
         </View>
 
         <View style={styles.petBlock}>
-          <SmilingDragon sleeping={sleeping} />
-          {allSubmitted ? (
-            <Text style={styles.crown}>{t('kid.home.crown')}</Text>
-          ) : null}
+          <SmilingDragon
+            sleeping={sleeping}
+            dancing={allSubmitted}
+            showCrown={allSubmitted}
+            showHeart={petFed}
+            stage={stage}
+          />
           <Text style={styles.mood}>{t(moodKey(pet?.happiness ?? 0, sleeping))}</Text>
+          <Text style={styles.stage}>{t('kid.home.stage', { stage })}</Text>
         </View>
 
         <View style={styles.meters}>
@@ -163,15 +197,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: kidTheme.spacing.sm,
   },
-  crown: {
-    fontFamily: kidTheme.fonts.title,
-    fontSize: kidTheme.fontSizes.subtitle,
-    color: kidTheme.colors.coinText,
-  },
   mood: {
     fontFamily: kidTheme.fonts.body,
     fontSize: kidTheme.fontSizes.subtitle,
     color: kidTheme.colors.text,
+    textAlign: 'center',
+  },
+  stage: {
+    fontFamily: kidTheme.fonts.body,
+    fontSize: kidTheme.fontSizes.small,
+    color: kidTheme.colors.textMuted,
     textAlign: 'center',
   },
   meters: { gap: kidTheme.spacing.sm },

@@ -21,6 +21,7 @@ import type {
   UpdateTaskInput,
 } from '../types/parent';
 import { hashPin } from '../utils/pin';
+import { applyApprovalToPet, applyDailyDecayToPet } from './petLogic';
 
 const STORAGE_KEY = 'kids-task.mock.v2';
 const LEGACY_STORAGE_KEY = 'kids-task.mock.v1';
@@ -323,6 +324,8 @@ export const mockBackend = {
         stage: 1,
         happiness: 80,
         hunger: 80,
+        activeDays: 0,
+        lastActive: null,
       },
     });
     await persist();
@@ -605,6 +608,29 @@ export const mockBackend = {
     return pending.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
 
+  async runDailyDecay(): Promise<void> {
+    await ensureLoaded();
+    memory.children = memory.children.map((child) => {
+      if (!child.pet) {
+        return child;
+      }
+      return {
+        ...child,
+        pet: {
+          ...child.pet,
+          ...applyDailyDecayToPet({
+            happiness: child.pet.happiness,
+            hunger: child.pet.hunger,
+            stage: child.pet.stage,
+            activeDays: child.pet.activeDays ?? 0,
+            lastActive: child.pet.lastActive ?? null,
+          }),
+        },
+      };
+    });
+    await persist();
+  },
+
   async approveCompletion(completionId: string): Promise<void> {
     await ensureLoaded();
     const completion = memory.completions.find((row) => row.id === completionId);
@@ -619,6 +645,7 @@ export const mockBackend = {
       throw new Error('Assignment missing');
     }
     completion.status = 'approved';
+    const today = new Date().toISOString().slice(0, 10);
     memory.children = memory.children.map((child) => {
       if (child.id !== assignment.childId) {
         return child;
@@ -626,8 +653,16 @@ export const mockBackend = {
       const pet = child.pet
         ? {
             ...child.pet,
-            happiness: Math.min(100, child.pet.happiness + 10),
-            hunger: Math.min(100, child.pet.hunger + 5),
+            ...applyApprovalToPet(
+              {
+                happiness: child.pet.happiness,
+                hunger: child.pet.hunger,
+                stage: child.pet.stage,
+                activeDays: child.pet.activeDays ?? 0,
+                lastActive: child.pet.lastActive ?? null,
+              },
+              today,
+            ),
           }
         : child.pet;
       return { ...child, coins: child.coins + task.coins, pet };

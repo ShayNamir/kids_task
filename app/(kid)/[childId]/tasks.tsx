@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  I18nManager,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import { CheckCircle, Clock, SpeakerHigh } from 'phosphor-react-native';
 import * as Speech from 'expo-speech';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApprovalToast } from '../../../components/kid/ApprovalToast';
 import { CelebrationOverlay } from '../../../components/kid/CelebrationOverlay';
 import { TaskIcon } from '../../../components/kid/TaskIcon';
 import { Confetti, KidButton, ProgressBar } from '../../../components/ui';
@@ -34,19 +36,28 @@ export default function KidTasksScreen() {
     allSubmitted,
     celebration,
     setCelebration,
+    toast,
+    hideToast,
+    child,
     reload,
     setTasks,
   } = useKidData(id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confetti, setConfetti] = useState(false);
   const [busy, setBusy] = useState(false);
+  const celebratedAllDone = useRef(false);
   const lang = i18n.language.startsWith('he') ? 'he' : 'en';
 
   useEffect(() => {
-    if (allSubmitted) {
+    if (allSubmitted && !celebratedAllDone.current) {
+      celebratedAllDone.current = true;
       setCelebration('allDone');
+      void playFeedback({ haptic: 'light', sound: 'cheer' });
     }
-  }, [allSubmitted, setCelebration]);
+    if (!allSubmitted) {
+      celebratedAllDone.current = false;
+    }
+  }, [allSubmitted, playFeedback, setCelebration]);
 
   const ordered = useMemo(() => {
     const active = tasks.filter((task) => task.status === 'todo' || task.status === 'pending');
@@ -78,9 +89,9 @@ export default function KidTasksScreen() {
         ),
       );
       setConfetti(true);
-      await playFeedback({ haptic: true, sound: true });
+      await playFeedback({ haptic: 'light', sound: 'ding' });
       setTimeout(() => setConfetti(false), 1500);
-      await reload();
+      await reload(false);
     } finally {
       setBusy(false);
     }
@@ -96,10 +107,17 @@ export default function KidTasksScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <ApprovalToast
+        visible={toast.visible}
+        parentName={toast.parentName}
+        stars={toast.stars}
+        onHide={hideToast}
+      />
       <Confetti active={confetti} />
       <CelebrationOverlay
         visible={celebration != null}
         kind={celebration}
+        stage={child?.pet?.stage ?? 1}
         onClose={() => setCelebration(null)}
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -156,7 +174,12 @@ export default function KidTasksScreen() {
                   onPress={() => speakTask(task)}
                   style={styles.speaker}
                 >
-                  <SpeakerHigh size={26} color={kidTheme.colors.primary} weight="bold" />
+                  <SpeakerHigh
+                    size={26}
+                    color={kidTheme.colors.primary}
+                    weight="bold"
+                    style={I18nManager.isRTL ? styles.mirrored : undefined}
+                  />
                 </Pressable>
               </Pressable>
             );
@@ -261,5 +284,8 @@ const styles = StyleSheet.create({
     minHeight: 64,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  mirrored: {
+    transform: [{ scaleX: -1 }],
   },
 });
