@@ -4,6 +4,7 @@ import { rewardTemplates } from '../data/rewardTemplates';
 import { taskTemplates } from '../data/taskTemplates';
 import type { KidRedemption, KidReward, KidTodayTask } from '../types/kid';
 import { mockBackend } from './mockBackend';
+import { applyApprovalToPet } from './petLogic';
 
 const STORAGE_KEY = 'kids-task.kid-mock.v1';
 
@@ -165,21 +166,7 @@ export const kidMock = {
       status: 'pending',
     });
 
-    const assignment = memory.assignments.find((row) => row.id === assignmentId);
-    if (assignment) {
-      const children = await mockBackend.getChildren();
-      const child = children.find((item) => item.id === assignment.childId);
-      if (child?.pet) {
-        await mockBackend.updateChild(child.id, {
-          pet: {
-            ...child.pet,
-            happiness: Math.min(100, child.pet.happiness + 5),
-            hunger: Math.min(100, child.pet.hunger + 3),
-          },
-        });
-      }
-    }
-
+    // Pet stats change only on parent approval (matches approve_completion RPC).
     await persist();
     return completionId;
   },
@@ -241,14 +228,20 @@ export const kidMock = {
     const assignment = memory.assignments.find((row) => row.id === pending.assignmentId);
     const template = taskTemplates.find((task) => task.id === assignment?.templateId);
     if (child && template) {
+      const today = todayIso();
       const pet = child.pet
         ? {
             ...child.pet,
-            happiness: Math.min(100, child.pet.happiness + 10),
-            stage:
-              child.pet.stage < 3 && child.pet.happiness + 10 >= 90
-                ? child.pet.stage + 1
-                : child.pet.stage,
+            ...applyApprovalToPet(
+              {
+                happiness: child.pet.happiness,
+                hunger: child.pet.hunger,
+                stage: child.pet.stage,
+                activeDays: child.pet.activeDays ?? 0,
+                lastActive: child.pet.lastActive ?? null,
+              },
+              today,
+            ),
           }
         : child.pet;
       await mockBackend.updateChild(childId, {

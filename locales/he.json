@@ -115,7 +115,8 @@
       "happiness": "שמחה",
       "hunger": "שובע",
       "tasksWaiting": "{{count}} משימות מחכות",
-      "crown": "כתר של אלופים!"
+      "crown": "כתר של אלופים!",
+      "stage": "שלב {{stage}}"
     },
     "mood": {
       "thrilled": "החבר מאושר לגמרי!",
@@ -139,7 +140,7 @@
       "ready": "אפשר לבקש!",
       "ask": "לבקש פרס",
       "requested": "ביקשנו מההורים!",
-      "requestFailed": "לא הצלחנו לבקש עכשיו",
+      "requestFailed": "בואו ננסה לבקש שוב עוד רגע",
       "waitingParent": "ממתינים להורים"
     },
     "celebrate": {
@@ -148,6 +149,9 @@
       "levelUp": "עלייה בשלב!",
       "levelUpBody": "החבר גדל והתחזק. איזה יופי!",
       "tapContinue": "המשך"
+    },
+    "toast": {
+      "approved": "{{parent}} אישר/ה! +{{count}} כוכבים"
     }
   },
   "parent": {

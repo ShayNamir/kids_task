@@ -44,3 +44,4 @@ coverage/
 /android
 
 .env
+test-results

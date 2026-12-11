@@ -12,8 +12,10 @@ import { useTranslation } from 'react-i18next';
 import { Gift, Target } from 'phosphor-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ApprovalToast } from '../../../components/kid/ApprovalToast';
 import { RewardIcon } from '../../../components/kid/RewardIcon';
 import { CoinBadge } from '../../../components/ui';
+import { useFeedback } from '../../../hooks/useFeedback';
 import { useKidData } from '../../../hooks/useKidData';
 import { kidApi } from '../../../lib/kidApi';
 import type { KidReward } from '../../../types/kid';
@@ -21,6 +23,7 @@ import { kidTheme } from '../../../theme/tokens';
 
 export default function KidShopScreen() {
   const { t, i18n } = useTranslation();
+  const { playFeedback } = useFeedback();
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const id = typeof childId === 'string' ? childId : childId?.[0] ?? '';
   const {
@@ -28,6 +31,8 @@ export default function KidShopScreen() {
     rewards,
     requestedRewardIds,
     loading,
+    toast,
+    hideToast,
     setRequestedRewardIds,
   } = useKidData(id);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -52,6 +57,7 @@ export default function KidShopScreen() {
       await kidApi.requestRedemption(reward.id, child.id);
       setRequestedRewardIds((current) => [...current, reward.id]);
       setMessage(t('kid.shop.requested'));
+      await playFeedback({ haptic: 'light', sound: 'pop' });
     } catch {
       setMessage(t('kid.shop.requestFailed'));
     } finally {
@@ -69,6 +75,12 @@ export default function KidShopScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <ApprovalToast
+        visible={toast.visible}
+        parentName={toast.parentName}
+        stars={toast.stars}
+        onHide={hideToast}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('kid.shop.title')}</Text>
