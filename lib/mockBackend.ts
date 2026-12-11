@@ -196,4 +196,27 @@ export const mockBackend = {
     await ensureLoaded();
     return memory.seedTaskIds;
   },
+
+  async updateChild(
+    childId: string,
+    patch: Partial<Pick<ChildProfile, 'coins' | 'pet'>>,
+  ): Promise<ChildProfile | null> {
+    await ensureLoaded();
+    const index = memory.children.findIndex((child) => child.id === childId);
+    if (index < 0) {
+      return null;
+    }
+    const current = memory.children[index];
+    if (!current) {
+      return null;
+    }
+    const next: ChildProfile = {
+      ...current,
+      ...patch,
+      pet: patch.pet === undefined ? current.pet : patch.pet,
+    };
+    memory.children[index] = next;
+    await persist();
+    return next;
+  },
 };

@@ -100,5 +100,54 @@
     "kidHome": "Kid home",
     "kidTasks": "Today's tasks",
     "kidShop": "Reward shop"
+  },
+  "kid": {
+    "tabs": {
+      "home": "Home",
+      "tasks": "Tasks",
+      "shop": "Shop"
+    },
+    "missingChild": "Child profile not found",
+    "home": {
+      "greeting": "Hi {{name}}!",
+      "withPet": "with {{pet}}",
+      "noPet": "Your buddy is on the way",
+      "happiness": "Happiness",
+      "hunger": "Fullness",
+      "tasksWaiting": "{{count}} tasks waiting",
+      "crown": "Champion crown!"
+    },
+    "mood": {
+      "thrilled": "Your buddy is thrilled!",
+      "happy": "Your buddy is happy and ready",
+      "okay": "Your buddy is okay — a task will help",
+      "sleepy": "Your buddy is a bit sleepy",
+      "sleeping": "Your buddy is sleeping… a task will wake them"
+    },
+    "tasks": {
+      "title": "Today's tasks",
+      "counter": "{{done}} of {{total}}",
+      "stars": "+{{count}} stars",
+      "waitingApproval": "Waiting for approval",
+      "approved": "Approved!",
+      "iDidIt": "I did it!"
+    },
+    "shop": {
+      "title": "Reward shop",
+      "goal": "My goal",
+      "needMore": "{{count}} more stars",
+      "ready": "Ready to ask!",
+      "ask": "Ask for reward",
+      "requested": "Asked your parents!",
+      "requestFailed": "Couldn't ask right now",
+      "waitingParent": "Waiting for parents"
+    },
+    "celebrate": {
+      "allDone": "All tasks done!",
+      "allDoneBody": "Your buddy is dancing. Amazing!",
+      "levelUp": "Level up!",
+      "levelUpBody": "Your buddy grew stronger. Woohoo!",
+      "tapContinue": "Continue"
+    }
   }
 }

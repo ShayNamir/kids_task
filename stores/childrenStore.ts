@@ -10,6 +10,7 @@ type ChildrenState = {
   error: string | null;
   refresh: () => Promise<void>;
   setActiveChild: (childId: string | null) => void;
+  patchChild: (childId: string, patch: Partial<ChildProfile>) => void;
 };
 
 export const useChildrenStore = create<ChildrenState>((set) => ({
@@ -32,4 +33,11 @@ export const useChildrenStore = create<ChildrenState>((set) => ({
   },
 
   setActiveChild: (childId) => set({ activeChildId: childId }),
+
+  patchChild: (childId, patch) =>
+    set((state) => ({
+      children: state.children.map((child) =>
+        child.id === childId ? { ...child, ...patch } : child,
+      ),
+    })),
 }));
