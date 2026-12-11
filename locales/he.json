@@ -1,0 +1,26 @@
+{
+  "demo": {
+    "title": "מסך דמו",
+    "subtitle": "כל קומפוננטות הבסיס במקום אחד",
+    "kidMode": "מצב ילד",
+    "parentMode": "מצב הורה",
+    "language": "שפה",
+    "switchToHebrew": "עברית",
+    "switchToEnglish": "English",
+    "triggerConfetti": "קונפטי!",
+    "sampleTask": "סידור החדר",
+    "sampleTaskHint": "שים את הצעצועים בקופסה",
+    "progressLabel": "התקדמות היום",
+    "coinsLabel": "כוכבים",
+    "parentSectionTitle": "לוח הורה",
+    "parentCardBody": "סקירה רגועה של המשימות והפרסים",
+    "pinTitle": "הזן קוד PIN",
+    "pinComplete": "הקוד הושלם",
+    "doneButton": "עשיתי!",
+    "parentPrimary": "שמירה",
+    "parentSecondary": "ביטול"
+  },
+  "common": {
+    "loading": "טוען..."
+  }
+}
